@@ -15,7 +15,7 @@ The project covers the full Machine Learning pipeline:
 
 ## Dataset
 
-The dataset used is the **Voice Gender Dataset** (commonly found on Kaggle/UCI Machine Learning Repository). It consists of **3,168 recorded voice samples** from male and female speakers.
+The dataset used is the **Voice Gender Dataset** (commonly found on Kaggle/UCI Machine Learning Repository). It consists of **3,166 recorded voice samples** from male and female speakers.
 
 * **Target Variable**: `label` (Male / Female)
 * **Features**: 20 acoustic properties measured in Hz or related units (e.g., `meanfreq`, `sd`, `median`, `Q25`, `Q75`, `IQR`, `skew`, `kurt`, `sp.ent`, `sfm`, `mode`, `centroid`, `meanfun`, etc.).
