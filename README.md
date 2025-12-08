@@ -1,93 +1,92 @@
-# Voice-Analysis-ML-Project
+# Voice Gender Recognition: Comparison of Classification Methods
 
+This project applies various Machine Learning algorithms to classify voice samples as **Male** or **Female** based on acoustic properties. The goal is to compare the performance of different classifiers, analyze feature importance, and determine the most effective approach for voice gender recognition.
 
+## Project Overview
 
-## Getting started
+Gender recognition by voice is a challenging pattern recognition problem. This project utilizes a dataset of acoustic features extracted from voice samples to train and evaluate supervised learning models.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The project covers the full Machine Learning pipeline:
+1. **Data Preprocessing**: Cleaning, outlier detection, and scaling.
+2. **Model Training**: Implementing six different classification algorithms.
+3. **Feature Engineering**: Dimensionality reduction using PCA.
+4. **Evaluation**: Comparing models based on Accuracy, F1-Score, and AUC-ROC.
+5. **Visualization**: Analyzing feature distributions and decision boundaries.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Dataset
 
-## Add your files
+The dataset used is the **Voice Gender Dataset** (commonly found on Kaggle/UCI Machine Learning Repository). It consists of **3,168 recorded voice samples** from male and female speakers.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+* **Target Variable**: `label` (Male / Female)
+* **Features**: 20 acoustic properties measured in Hz or related units (e.g., `meanfreq`, `sd`, `median`, `Q25`, `Q75`, `IQR`, `skew`, `kurt`, `sp.ent`, `sfm`, `mode`, `centroid`, `meanfun`, etc.).
 
-```
-cd existing_repo
-git remote add origin https://gitlab.labranet.jamk.fi/project-showcase/voice-analysis-ml-project.git
-git branch -M main
-git push -uf origin main
-```
+## Methodology
 
-## Integrate with your tools
+### 1. Data Preprocessing
+* **Label Encoding**: Converted string labels ('male', 'female') to binary integers.
+* **Outlier Removal**: Applied Z-score filtering to remove rows with extreme outliers (Z > 3), resulting in a cleaner dataset of ~2,795 samples.
+* **Scaling**: Applied `StandardScaler` to normalize feature distributions.
+* **Split**: 80% Training set, 20% Test set.
 
-- [ ] [Set up project integrations](https://gitlab.labranet.jamk.fi/project-showcase/voice-analysis-ml-project/-/settings/integrations)
+### 2. Models Implemented
+The following classifiers were trained and tuned:
+* **Decision Tree**
+* **Support Vector Machine (SVM)** - *Radial Basis Function (RBF) Kernel*
+* **k-Nearest Neighbors (kNN)**
+* **Gaussian Naive Bayes**
+* **Random Forest**
+* **PCA + Random Forest** (Dimensionality Reduction)
+* **AdaBoost** (Boosting Ensemble)
 
-## Collaborate with your team
+## Results & Performance
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+All models were evaluated on the held-out test set. **Support Vector Machine (SVM)** achieved the highest performance across all metrics.
 
-## Test and Deploy
+| Model | Accuracy | Precision | Recall | F1-Score | AUC |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **SVM** | **98.93%** | **0.9888** | **0.9888** | **0.9888** | **0.9993** |
+| **AdaBoost** | 98.57% | 0.9896 | 0.9813 | 0.9854 | 0.9990 |
+| **Random Forest** | 98.39% | 0.9850 | 0.9813 | 0.9832 | 0.9990 |
+| **PCA + Random Forest** | 98.03% | 0.9813 | 0.9776 | 0.9794 | 0.9980 |
+| **kNN** | 97.50% | 0.9704 | 0.9776 | 0.9740 | 0.9912 |
+| **Decision Tree** | 96.78% | 0.9630 | 0.9701 | 0.9665 | 0.9679 |
+| **Naive Bayes** | 91.23% | 0.8925 | 0.9291 | 0.9104 | 0.9591 |
 
-Use the built-in continuous integration in GitLab.
+### Key Findings
+1.  **Feature Importance**: The **`meanfun`** (mean fundamental frequency) was identified as the single most critical predictor of gender across all tree-based models, followed by **`IQR`** (Interquartile Range).
+2.  **SVM Dominance**: SVM effectively separated the classes with a near-perfect AUC, likely due to its ability to handle high-dimensional margins efficiently.
+3.  **Naive Bayes**: Performed the poorest, suggesting that the features in this dataset are correlated, violating the algorithm's independence assumption.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Visualizations
 
-***
+The notebook includes detailed visualizations:
+* **Correlation Heatmaps** to understand feature relationships.
+* **ROC Curves** comparing the True Positive vs. False Positive rates for all models.
+* **Feature Importance Plots** highlighting the dominance of `meanfun`.
+* **2D Decision Boundaries** visualizing how SVM separates Male/Female clusters using the top 2 features.
 
-# Editing this README
+## How to Run
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1.  Clone the repository:
+    ```bash
+    git clone [https://github.com/your-username/voice-gender-recognition.git](https://github.com/your-username/voice-gender-recognition.git)
+    ```
+2.  Install dependencies:
+    ```bash
+    pip install pandas numpy seaborn matplotlib scikit-learn
+    ```
+3.  Open the Jupyter Notebook:
+    ```bash
+    jupyter notebook assignment_topic_6_comp_voices.ipynb
+    ```
 
-## Suggestions for a good README
+## Future Improvements
+* **Hyperparameter Tuning**: Implement GridSearchCV to fine-tune kNN (k-value) and SVM (C and Gamma parameters).
+* **Deep Learning**: Experiment with Neural Networks (MLP) to see if they can surpass the 99% accuracy threshold.
+* **Cross-Validation**: Implement K-Fold cross-validation to ensure model stability.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Author
+**Madee Uththara Deegoda Gamage**
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+*This project was completed as part of the Machine Learning Topic 6 Assignment.*
